@@ -21,7 +21,7 @@ On TrueNAS SCALE, create a dataset (e.g. `/mnt/storage/cache/apt` and `/mnt/stor
 ```yaml
 services:
   apt-cacher-ng:
-    image: ehlers320/apt-cacher-ng:3.7.5-1@sha256:PENDING_RELEASE_DIGEST
+    image: ehlers320/apt-cacher-ng:3.7.5-1@sha256:330e908f0b6fb35c3bf831236da8cc71a4bb507f11fe3e6440560e24eb0f09db
     container_name: apt-cacher-ng
     restart: unless-stopped
     read_only: true
@@ -66,7 +66,7 @@ docker run -d \
   -p 3142:3142 \
   -v /srv/apt-cache/data:/var/cache/apt-cacher-ng \
   -v /srv/apt-cache/logs:/var/log/apt-cacher-ng \
-  ehlers320/apt-cacher-ng:3.7.5-1@sha256:PENDING_RELEASE_DIGEST
+  ehlers320/apt-cacher-ng:3.7.5-1@sha256:330e908f0b6fb35c3bf831236da8cc71a4bb507f11fe3e6440560e24eb0f09db
 ```
 
 ---
