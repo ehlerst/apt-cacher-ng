@@ -4,7 +4,7 @@ Security-hardened, minimal **apt-cacher-ng** container built on `debian:trixie-s
 
 ## Why this image?
 
-- **Non-root by default:** Runs as `apt-cacher-ng` (UID/GID `101`)—never runs `root` inside the container.
+- **Non-root by default:** Runs as `apt-cacher-ng` (UID `100` / GID `101`)—never runs `root` inside the container.
 - **No startup `chmod -R` / `chown -R`:** Unlike legacy images (`sameersbn/apt-cacher-ng`), startup is instant and does not walk large cache trees.
 - **Read-only rootfs & dropped capabilities:** Tested in CI with `--read-only`, `--cap-drop=ALL`, and `--security-opt=no-new-privileges:true`.
 - **Sane defaults (`zz_defaults.conf`):** `ConnectProto: v4`, `PipelineDepth: 10`, `NetworkTimeout: 30`, `DlMaxRetries: 15`, `MaxStandbyConThreads: 32`.
@@ -14,14 +14,14 @@ Security-hardened, minimal **apt-cacher-ng** container built on `debian:trixie-s
 
 ## TrueNAS SCALE (Docker / Custom App)
 
-Prebuilt multi-arch images (`linux/amd64`, `linux/arm64`) are published to Docker Hub on every `v*` tag: `ehlers320/apt-cacher-ng:<version>` (and `:latest`).
+Prebuilt multi-arch images (`linux/amd64`, `linux/arm64`) are published to Docker Hub on every `v*` tag: `ehlers320/apt-cacher-ng:<version>`. Always pin an explicit version and SHA256 digest (never `:latest`).
 
-On TrueNAS SCALE, create a dataset (e.g. `/mnt/storage/cache/apt` and `/mnt/storage/cache/apt-logs` owned by `101:101`), then go to **Apps → Discover Apps → Custom App → Install via YAML** and paste:
+On TrueNAS SCALE, create a dataset (e.g. `/mnt/storage/cache/apt` and `/mnt/storage/cache/apt-logs` owned by `100:101`), then go to **Apps → Discover Apps → Custom App → Install via YAML** and paste:
 
 ```yaml
 services:
   apt-cacher-ng:
-    image: ehlers320/apt-cacher-ng:latest
+    image: ehlers320/apt-cacher-ng:3.7.5-1@sha256:PENDING_RELEASE_DIGEST
     container_name: apt-cacher-ng
     restart: unless-stopped
     read_only: true
@@ -30,7 +30,7 @@ services:
     security_opt:
       - no-new-privileges:true
     tmpfs:
-      - /run/apt-cacher-ng:rw,noexec,nosuid,uid=101,gid=101
+      - /run/apt-cacher-ng:rw,noexec,nosuid,uid=100,gid=101
     ports:
       - "3142:3142"
     volumes:
@@ -40,13 +40,13 @@ services:
 
 ### Host directory permissions (one-time setup)
 
-Because the container runs as non-root UID/GID `101` (`apt-cacher-ng`), ensure the mounted host directories are owned by `101:101`:
+Because the container runs as non-root UID `100` / GID `101` (`apt-cacher-ng`), ensure the mounted host directories are owned by `100:101`:
 
 ```bash
-chown -R 101:101 /mnt/storage/cache/apt /mnt/storage/cache/apt-logs
+chown -R 100:101 /mnt/storage/cache/apt /mnt/storage/cache/apt-logs
 ```
 
-*(If running on a remote host over NFS, mount `/mnt/nas/cache/apt` and run `chown -R 101:101` once from a host with `maproot=root`.)*
+*(If running on a remote host over NFS, mount `/mnt/nas/cache/apt` and run `chown -R 100:101` once from a host with `maproot=root`.)*
 
 ---
 
@@ -54,7 +54,7 @@ chown -R 101:101 /mnt/storage/cache/apt /mnt/storage/cache/apt-logs
 
 ```bash
 mkdir -p /srv/apt-cache/data /srv/apt-cache/logs
-sudo chown -R 101:101 /srv/apt-cache
+sudo chown -R 100:101 /srv/apt-cache
 
 docker run -d \
   --name apt-cacher-ng \
@@ -62,11 +62,11 @@ docker run -d \
   --read-only \
   --cap-drop=ALL \
   --security-opt=no-new-privileges:true \
-  --tmpfs /run/apt-cacher-ng:rw,noexec,nosuid,uid=101,gid=101 \
+  --tmpfs /run/apt-cacher-ng:rw,noexec,nosuid,uid=100,gid=101 \
   -p 3142:3142 \
   -v /srv/apt-cache/data:/var/cache/apt-cacher-ng \
   -v /srv/apt-cache/logs:/var/log/apt-cacher-ng \
-  ehlers320/apt-cacher-ng:latest
+  ehlers320/apt-cacher-ng:3.7.5-1@sha256:PENDING_RELEASE_DIGEST
 ```
 
 ---
