@@ -8,7 +8,7 @@ ARG APT_CACHER_NG_VERSION=3.7.5-1
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-        apt-cacher-ng="${APT_CACHER_NG_VERSION}" \
+        apt-cacher-ng="${APT_CACHER_NG_VERSION}*" \
         ca-certificates; \
     apt-get purge -y --auto-remove; \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*; \
